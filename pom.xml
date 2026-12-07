@@ -14,7 +14,8 @@
         <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <spigot-api.version>26.1-R0.1-SNAPSHOT</spigot-api.version>
-        <griefprevention.version>master-SNAPSHOT</griefprevention.version>
+        <griefprevention.version>16.18.8</griefprevention.version>
+        <paper-api.test.version>26.1.2.build.74-stable</paper-api.test.version>
         <junit.version>5.12.1</junit.version>
     </properties>
 
@@ -37,7 +38,7 @@
 		<dependency>
 			<groupId>io.papermc.paper</groupId>
 			<artifactId>paper-api</artifactId>
-			<version>26.1.2.build.74-stable</version>
+			<version>${paper-api.test.version}</version>
 			<scope>test</scope>
 		</dependency>
         <dependency>
@@ -85,6 +86,29 @@
             </resource>
         </resources>
         <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-antrun-plugin</artifactId>
+                <version>3.1.0</version>
+                <executions>
+                    <execution>
+                        <?m2e execute onConfiguration,onIncremental?>
+                        <id>download-griefprevention-for-tests</id>
+                        <phase>process-test-resources</phase>
+                        <goals>
+                            <goal>run</goal>
+                        </goals>
+                        <configuration>
+                            <target>
+                                <mkdir dir="${project.build.directory}/test-plugins"/>
+                                <get src="https://cdn.modrinth.com/data/O4o4mKaq/versions/MtwPHMAS/GriefPrevention.jar"
+                                     dest="${project.build.directory}/test-plugins/GriefPrevention.jar"
+                                     usetimestamp="false"/>
+                            </target>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>

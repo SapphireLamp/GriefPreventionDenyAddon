@@ -6,14 +6,18 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.bukkit.plugin.PluginDescriptionFile;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
+import java.io.InputStream;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.jar.JarFile;
 import java.util.logging.Logger;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -31,6 +35,17 @@ class GriefPreventionDenyAddonMockBukkitTest
     void setUp() throws Exception
     {
         server = MockBukkit.mock();
+        try (JarFile griefPreventionJar = new JarFile("target/test-plugins/GriefPrevention.jar"))
+        {
+            var pluginDescriptionEntry = griefPreventionJar.getEntry("plugin.yml");
+            assertNotNull(pluginDescriptionEntry);
+            try (InputStream pluginDescriptionStream = griefPreventionJar.getInputStream(pluginDescriptionEntry))
+            {
+                PluginDescriptionFile pluginDescription = new PluginDescriptionFile(pluginDescriptionStream);
+                assertEquals("GriefPrevention", pluginDescription.getName());
+                MockBukkit.createMockPlugin(pluginDescription.getName(), pluginDescription.getVersion());
+            }
+        }
         plugin = MockBukkit.load(GriefPreventionDenyAddon.class);
         DenyTrustStore store = new DenyTrustStore(
                 temporaryDirectory.resolve("denied-players.yml"),
@@ -45,10 +60,10 @@ class GriefPreventionDenyAddonMockBukkitTest
     }
 
     @Test
-    void loadsAndDisablesWhenGriefPreventionIsMissing()
+    void enablesWhenGriefPreventionIsInstalled()
     {
         assertNotNull(plugin);
-        assertFalse(plugin.isEnabled());
+        assertTrue(plugin.isEnabled());
     }
 
     @Test

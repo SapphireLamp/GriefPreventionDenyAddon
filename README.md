@@ -14,6 +14,10 @@ A GriefPrevention addon that lets claim owners and players with `permissiontrust
 mvn clean verify
 ```
 
+The test suite downloads GriefPrevention 16.18.8 from Modrinth and uses its
+plugin metadata to register the dependency in MockBukkit. Network access is
+required when running the tests.
+
 The plugin JAR is created at `target/GriefPreventionDenyAddon.jar`.
 
 ## Install
