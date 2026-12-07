@@ -168,7 +168,7 @@ final class DenyTrustCommand implements CommandExecutor, TabCompleter
 
         String prefix = args[0].toLowerCase(Locale.ROOT);
         return Bukkit.getOnlinePlayers().stream()
-                .map(Player::getName)
+                .map(player -> Objects.requireNonNull(player).getName())
                 .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(prefix))
                 .sorted(String.CASE_INSENSITIVE_ORDER)
                 .toList();

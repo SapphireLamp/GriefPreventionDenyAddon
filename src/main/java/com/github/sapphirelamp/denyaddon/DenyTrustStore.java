@@ -9,6 +9,7 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
@@ -158,7 +159,7 @@ final class DenyTrustStore
         for (Map.Entry<Long, Set<UUID>> entry : orderedClaims.entrySet())
         {
             configuration.set(CLAIMS_PATH + "." + entry.getKey(),
-                    entry.getValue().stream().map(UUID::toString).sorted().toList());
+                    entry.getValue().stream().map(UUID-> Objects.requireNonNull(UUID).toString()).sorted().toList());
         }
         configuration.save(file.toFile());
     }
