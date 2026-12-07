@@ -7,7 +7,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import java.io.IOException;
 import java.util.logging.Level;
 
-public final class GriefPreventionDenyAddon extends JavaPlugin
+public class GriefPreventionDenyAddon extends JavaPlugin
 {
     private MessageManager messages;
 
