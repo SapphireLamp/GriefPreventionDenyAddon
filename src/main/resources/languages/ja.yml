@@ -1,0 +1,18 @@
+command:
+  players-only: "このコマンドはゲーム内から実行してください。"
+  invalid-player-name: "プレイヤー名は英数字とアンダースコアの1〜16文字で指定してください。"
+  not-in-claim: "claim内で実行してください。"
+  missing-claim-id: "claim IDを取得できないため、deny設定を変更できません。"
+  no-permission: "このclaimのdeny設定を変更する権限がありません。"
+  profile-search-failed: "対象プレイヤーを検索できませんでした。"
+  profile-not-found: "対象プレイヤーが見つかりません。"
+  searching: "プレイヤーを検索しています..."
+  claim-changed: "実行中にclaimが変わったため、deny設定を変更しませんでした。"
+  cannot-deny-owner: "claim ownerはdenyリストに追加できません。"
+  already-denied: "そのプレイヤーは既にdenyされています。"
+  not-denied: "そのプレイヤーはdenyされていません。"
+  save-failed: "deny設定を保存できませんでした。サーバーログを確認してください。"
+  added: "{player} をこのclaimのdenyリストに追加しました。"
+  removed: "{player} をこのclaimのdenyリストから削除しました。"
+denial:
+  reason: "このclaimではアクセスが拒否されています。"
