@@ -9,9 +9,14 @@ import java.util.logging.Level;
 
 public final class GriefPreventionDenyAddon extends JavaPlugin
 {
+    private MessageManager messages;
+
     @Override
     public void onEnable()
     {
+        saveDefaultConfig();
+        messages = new MessageManager(this);
+
         Plugin griefPrevention = getServer().getPluginManager().getPlugin("GriefPrevention");
         if (griefPrevention == null || !griefPrevention.isEnabled())
         {
@@ -32,7 +37,7 @@ public final class GriefPreventionDenyAddon extends JavaPlugin
             return;
         }
 
-        DenyTrustListener listener = new DenyTrustListener(store, getLogger());
+        DenyTrustListener listener = new DenyTrustListener(store, getLogger(), messages);
         getServer().getPluginManager().registerEvents(listener, this);
 
         DenyTrustCommand commandHandler = new DenyTrustCommand(this, store);
@@ -49,5 +54,10 @@ public final class GriefPreventionDenyAddon extends JavaPlugin
         }
         command.setExecutor(commandHandler);
         command.setTabCompleter(commandHandler);
+    }
+
+    MessageManager messages()
+    {
+        return messages;
     }
 }

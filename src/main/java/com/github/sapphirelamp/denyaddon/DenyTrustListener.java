@@ -19,11 +19,13 @@ final class DenyTrustListener implements Listener
 {
     private final DenyTrustStore store;
     private final Logger logger;
+    private final MessageManager messages;
 
-    DenyTrustListener(DenyTrustStore store, Logger logger)
+    DenyTrustListener(DenyTrustStore store, Logger logger, MessageManager messages)
     {
         this.store = store;
         this.logger = logger;
+        this.messages = messages;
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -44,7 +46,7 @@ final class DenyTrustListener implements Listener
 
         if (store.contains(claim.getID(), playerId))
         {
-            event.setDenialReason(() -> "このclaimではアクセスが拒否されています。");
+            event.setDenialReason(() -> messages.get("denial.reason"));
         }
     }
 

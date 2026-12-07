@@ -1,0 +1,18 @@
+command:
+  players-only: "This command must be run in-game."
+  invalid-player-name: "Player names must be 1-16 letters, digits, or underscores."
+  not-in-claim: "Run this command inside a claim."
+  missing-claim-id: "Could not identify the claim ID, so the deny list was not changed."
+  no-permission: "You do not have permission to change the deny list for this claim."
+  profile-search-failed: "Could not search for the target player."
+  profile-not-found: "The target player could not be found."
+  searching: "Searching for the player..."
+  claim-changed: "The claim changed while processing, so the deny list was not changed."
+  cannot-deny-owner: "The claim owner cannot be added to the deny list."
+  already-denied: "That player is already denied."
+  not-denied: "That player is not denied."
+  save-failed: "Could not save the deny list. Check the server log."
+  added: "{player} was added to this claim's deny list."
+  removed: "{player} was removed from this claim's deny list."
+denial:
+  reason: "Access is denied in this claim."
