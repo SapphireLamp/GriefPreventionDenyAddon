@@ -7,10 +7,20 @@ import org.bukkit.plugin.java.JavaPlugin;
 import java.io.IOException;
 import java.util.logging.Level;
 
+/**
+ * Main plugin class for the Grief Prevention deny-add-on.
+ * Initializes the plugin, its deny-trust store, listeners, and commands.
+ */
 public class GriefPreventionDenyAddon extends JavaPlugin
 {
+    /**
+     * Provides localized messages used by the plugin.
+     */
     private MessageManager messages;
 
+    /**
+     * Loads the configuration and initializes plugin services and command handlers.
+     */
     @Override
     public void onEnable()
     {
@@ -45,6 +55,13 @@ public class GriefPreventionDenyAddon extends JavaPlugin
         registerCommand("undenytrust", commandHandler);
     }
 
+    /**
+     * Registers a plugin command and its executor and tab completer.
+     *
+     * @param name the command name declared in {@code plugin.yml}
+     * @param commandHandler the deny-trust command handler
+     * @throws IllegalStateException if the command is not declared in {@code plugin.yml}
+     */
     private void registerCommand(String name, DenyTrustCommand commandHandler)
     {
         PluginCommand command = getCommand(name);
@@ -56,6 +73,11 @@ public class GriefPreventionDenyAddon extends JavaPlugin
         command.setTabCompleter(commandHandler);
     }
 
+    /**
+     * Returns the message manager used by plugin components.
+     *
+     * @return the initialized message manager
+     */
     MessageManager messages()
     {
         return messages;

@@ -18,12 +18,24 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.logging.Level;
 
+/**
+ * Handles the commands that add players to or remove players from a claim's deny list.
+ */
 final class DenyTrustCommand implements CommandExecutor, TabCompleter
 {
+    /** The plugin instance. */
     private final GriefPreventionDenyAddon plugin;
+    /** The deny-list data store. */
     private final DenyTrustStore store;
+    /** The localized command messages. */
     private final MessageManager messages;
 
+    /**
+     * Creates a deny-trust command handler.
+     *
+     * @param plugin the plugin instance
+     * @param store the deny-list data store
+     */
     DenyTrustCommand(GriefPreventionDenyAddon plugin, DenyTrustStore store)
     {
         this.plugin = plugin;
@@ -31,6 +43,15 @@ final class DenyTrustCommand implements CommandExecutor, TabCompleter
         this.messages = plugin.messages();
     }
 
+    /**
+     * Executes a deny-trust command.
+     *
+     * @param sender the source of the command
+     * @param command the command that was executed
+     * @param label the command label
+     * @param args the command arguments
+     * @return {@code true} if the command was handled, or {@code false} if usage should be shown
+     */
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args)
     {
@@ -111,6 +132,15 @@ final class DenyTrustCommand implements CommandExecutor, TabCompleter
         return true;
     }
 
+    /**
+     * Adds or removes a player from a claim's deny list after validating the claim and permissions.
+     *
+     * @param player the player managing the claim
+     * @param claimId the identifier of the claim
+     * @param targetId the unique identifier of the target player
+     * @param targetName the display name of the target player
+     * @param adding whether to add the player ({@code true}) or remove the player ({@code false})
+     */
     private void updateDenyList(Player player, Long claimId, UUID targetId, String targetName, boolean adding)
     {
         if (!player.isOnline())
@@ -160,6 +190,15 @@ final class DenyTrustCommand implements CommandExecutor, TabCompleter
                 targetName));
     }
 
+    /**
+     * Provides tab completion for online player names.
+     *
+     * @param sender the source of the tab completion
+     * @param command the command being completed
+     * @param alias the command alias used
+     * @param args the current command arguments
+     * @return matching online player names
+     */
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args)
     {

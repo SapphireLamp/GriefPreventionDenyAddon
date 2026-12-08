@@ -15,14 +15,29 @@ import java.util.TreeMap;
 import java.util.UUID;
 import java.util.logging.Logger;
 
+/**
+ * Stores and persists the players denied for each GriefPrevention claim.
+ */
 final class DenyTrustStore
 {
+    /** The YAML configuration section containing claim deny lists. */
     private static final String CLAIMS_PATH = "claims";
 
+    /** The YAML file used for persistence. */
     private final Path file;
+    /** The plugin logger. */
     private final Logger logger;
+    /** Denied player IDs grouped by claim ID. */
     private final Map<Long, Set<UUID>> deniedPlayersByClaim = new HashMap<>();
 
+    /**
+     * Creates a deny-trust store and loads existing data from disk.
+     *
+     * @param file the YAML file used for persistence
+     * @param logger the plugin logger
+     * @throws IOException if the store directory or data file cannot be accessed
+     * @throws InvalidConfigurationException if the YAML data is malformed
+     */
     DenyTrustStore(Path file, Logger logger) throws IOException, InvalidConfigurationException
     {
         this.file = file;
@@ -31,11 +46,26 @@ final class DenyTrustStore
         load();
     }
 
+    /**
+     * Checks whether a player is denied for a claim.
+     *
+     * @param claimId the identifier of the claim
+     * @param playerId the unique identifier of the player
+     * @return {@code true} if the player is denied; otherwise {@code false}
+     */
     boolean contains(long claimId, UUID playerId)
     {
         return deniedPlayersByClaim.getOrDefault(claimId, Set.of()).contains(playerId);
     }
 
+    /**
+     * Adds a player to a claim's deny list.
+     *
+     * @param claimId the identifier of the claim
+     * @param playerId the unique identifier of the player
+     * @return {@code true} if the player was newly added; otherwise {@code false}
+     * @throws IOException if the updated deny list cannot be saved
+     */
     boolean add(long claimId, UUID playerId) throws IOException
     {
         Set<UUID> deniedPlayers = deniedPlayersByClaim.computeIfAbsent(claimId, ignored -> new HashSet<>());
@@ -60,6 +90,14 @@ final class DenyTrustStore
         return true;
     }
 
+    /**
+     * Removes a player from a claim's deny list.
+     *
+     * @param claimId the identifier of the claim
+     * @param playerId the unique identifier of the player
+     * @return {@code true} if the player was removed; otherwise {@code false}
+     * @throws IOException if the updated deny list cannot be saved
+     */
     boolean remove(long claimId, UUID playerId) throws IOException
     {
         Set<UUID> deniedPlayers = deniedPlayersByClaim.get(claimId);
@@ -85,6 +123,13 @@ final class DenyTrustStore
         return true;
     }
 
+    /**
+     * Removes all deny-list data associated with a claim.
+     *
+     * @param claimId the identifier of the claim
+     * @return {@code true} if deny-list data was removed; otherwise {@code false}
+     * @throws IOException if the updated data cannot be saved
+     */
     boolean removeClaim(long claimId) throws IOException
     {
         Set<UUID> removed = deniedPlayersByClaim.remove(claimId);
@@ -105,6 +150,12 @@ final class DenyTrustStore
         return true;
     }
 
+    /**
+     * Loads deny-list data from the configured YAML file.
+     *
+     * @throws IOException if the file cannot be read
+     * @throws InvalidConfigurationException if the YAML data is malformed
+     */
     private void load() throws IOException, InvalidConfigurationException
     {
         if (!Files.exists(file))
@@ -152,6 +203,11 @@ final class DenyTrustStore
         }
     }
 
+    /**
+     * Saves the current deny-list data to the configured YAML file.
+     *
+     * @throws IOException if the file cannot be written
+     */
     private void save() throws IOException
     {
         YamlConfiguration configuration = new YamlConfiguration();
