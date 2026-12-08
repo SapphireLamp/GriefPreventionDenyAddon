@@ -14,5 +14,7 @@ command:
   save-failed: "Could not save the deny list. Check the server log."
   added: "{player} was added to this claim's deny list."
   removed: "{player} was removed from this claim's deny list."
+deny-list:
+  players: "Denied players: {players}"
 denial:
   reason: "Access is denied in this claim."

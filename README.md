@@ -47,4 +47,6 @@ in `plugins/GriefPreventionDenyAddon/languages/` and may be customized.
 - `/denytrust <player>` adds the player to the deny list for the claim where the command is run.
 - `/undenytrust <player>` removes the player from that claim's deny list.
 
+When `/trustlist` is run in a claim, denied player names are shown after GriefPrevention's trust list. Names come from the server's cached player profiles; a UUID is shown if a name is not cached.
+
 The target must be online or have joined the server before. The executor must be the claim owner or have `permissiontrust` in that claim. Denial takes precedence over public access and individual trust levels for actions checked by GriefPrevention. It does not prevent walking through a claim. Claim owners and GriefPrevention's normal administrator bypasses remain effective.

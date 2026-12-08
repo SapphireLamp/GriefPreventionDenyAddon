@@ -14,5 +14,7 @@ command:
   save-failed: "deny設定を保存できませんでした。サーバーログを確認してください。"
   added: "{player} をこのclaimのdenyリストに追加しました。"
   removed: "{player} をこのclaimのdenyリストから削除しました。"
+deny-list:
+  players: "denyされているプレイヤー: {players}"
 denial:
   reason: "このclaimではアクセスが拒否されています。"

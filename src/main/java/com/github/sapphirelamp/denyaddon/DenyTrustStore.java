@@ -59,6 +59,17 @@ final class DenyTrustStore
     }
 
     /**
+     * Gets the players denied for a claim.
+     *
+     * @param claimId the identifier of the claim
+     * @return an immutable snapshot of the denied player IDs
+     */
+    Set<UUID> getDeniedPlayers(long claimId)
+    {
+        return Set.copyOf(deniedPlayersByClaim.getOrDefault(claimId, Set.of()));
+    }
+
+    /**
      * Adds a player to a claim's deny list.
      *
      * @param claimId the identifier of the claim

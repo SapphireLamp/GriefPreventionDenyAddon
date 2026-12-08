@@ -5,21 +5,28 @@ import me.ryanhamshire.GriefPrevention.ClaimPermission;
 import me.ryanhamshire.GriefPrevention.GriefPrevention;
 import me.ryanhamshire.GriefPrevention.events.ClaimDeletedEvent;
 import me.ryanhamshire.GriefPrevention.events.ClaimPermissionCheckEvent;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 
 import java.io.IOException;
+import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.stream.Collectors;
 
 /**
  * Handles GriefPrevention events for claim deny-list enforcement and cleanup.
  */
 final class DenyTrustListener implements Listener
 {
+    /** The owning plugin, used to schedule output after GriefPrevention handles a command. */
+    private final GriefPreventionDenyAddon plugin;
     /** The deny-list data store. */
     private final DenyTrustStore store;
     /** The plugin logger. */
@@ -30,15 +37,91 @@ final class DenyTrustListener implements Listener
     /**
      * Creates a deny-trust event listener.
      *
+     * @param plugin the owning plugin
      * @param store the deny-list data store
      * @param logger the plugin logger
      * @param messages the localized message manager
      */
-    DenyTrustListener(DenyTrustStore store, Logger logger, MessageManager messages)
+    DenyTrustListener(GriefPreventionDenyAddon plugin, DenyTrustStore store, Logger logger, MessageManager messages)
     {
+        this.plugin = plugin;
         this.store = store;
         this.logger = logger;
         this.messages = messages;
+    }
+
+    /**
+     * Appends this add-on's denied players after GriefPrevention handles {@code /trustlist}.
+     *
+     * @param event the player's command event
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onPlayerCommandPreprocess(PlayerCommandPreprocessEvent event)
+    {
+        String message = event.getMessage();
+        if (!message.startsWith("/") || message.length() == 1)
+        {
+            return;
+        }
+
+        String commandName = message.substring(1).split("\\s+", 2)[0];
+        int namespaceSeparator = commandName.lastIndexOf(':');
+        if (namespaceSeparator >= 0)
+        {
+            commandName = commandName.substring(namespaceSeparator + 1);
+        }
+        if (!commandName.equalsIgnoreCase("trustlist"))
+        {
+            return;
+        }
+
+        Player player = event.getPlayer();
+        Claim claim = GriefPrevention.instance.dataStore.getClaimAt(player.getLocation(), true, null);
+        if (claim == null || claim.getID() == null
+                || claim.checkPermission(player, ClaimPermission.Manage, null) != null)
+        {
+            return;
+        }
+
+        Long claimId = claim.getID();
+        Bukkit.getScheduler().runTask(plugin, () -> sendDeniedPlayers(player, claimId));
+    }
+
+    /**
+     * Sends denied player names for the claim, if it is still the player's current manageable claim.
+     *
+     * @param player the player who ran {@code /trustlist}
+     * @param claimId the claim identifier captured when the command was run
+     */
+    private void sendDeniedPlayers(Player player, Long claimId)
+    {
+        if (!player.isOnline())
+        {
+            return;
+        }
+
+        Claim claim = GriefPrevention.instance.dataStore.getClaimAt(player.getLocation(), true, null);
+        if (claim == null || !Objects.equals(claim.getID(), claimId)
+                || claim.checkPermission(player, ClaimPermission.Manage, null) != null)
+        {
+            return;
+        }
+
+        Set<UUID> deniedPlayers = store.getDeniedPlayers(claimId);
+        if (deniedPlayers.isEmpty())
+        {
+            return;
+        }
+
+        String playerNames = deniedPlayers.stream()
+                .map(playerId ->
+                {
+                    String playerName = Bukkit.getOfflinePlayer(playerId).getName();
+                    return playerName == null ? playerId.toString() : playerName;
+                })
+                .sorted(String.CASE_INSENSITIVE_ORDER)
+                .collect(Collectors.joining(" "));
+        player.sendMessage(messages.get("deny-list.players", playerNames));
     }
 
     /**

@@ -47,7 +47,7 @@ public class GriefPreventionDenyAddon extends JavaPlugin
             return;
         }
 
-        DenyTrustListener listener = new DenyTrustListener(store, getLogger(), messages);
+        DenyTrustListener listener = new DenyTrustListener(this, store, getLogger(), messages);
         getServer().getPluginManager().registerEvents(listener, this);
 
         DenyTrustCommand commandHandler = new DenyTrustCommand(this, store);

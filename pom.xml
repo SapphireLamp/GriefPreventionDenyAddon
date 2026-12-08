@@ -6,7 +6,7 @@
 
     <groupId>com.github.sapphirelamp</groupId>
     <artifactId>GriefPreventionDenyAddon</artifactId>
-    <version>0.0.1</version>
+    <version>0.0.1-dev</version>
     <name>GriefPreventionDenyAddon</name>
     <description>Claim-scoped deny lists for GriefPrevention</description>
 
