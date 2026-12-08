@@ -1,5 +1,8 @@
 package com.github.sapphirelamp.denyaddon;
 
+import me.ryanhamshire.GriefPrevention.Claim;
+import me.ryanhamshire.GriefPrevention.ClaimPermission;
+import me.ryanhamshire.GriefPrevention.events.ClaimPermissionCheckEvent;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.junit.jupiter.api.AfterEach;
@@ -12,14 +15,17 @@ import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
 import java.io.InputStream;
+import java.lang.reflect.Field;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.UUID;
 import java.util.jar.JarFile;
 import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GriefPreventionDenyAddonMockBukkitTest
@@ -30,6 +36,7 @@ class GriefPreventionDenyAddonMockBukkitTest
     private ServerMock server;
     private GriefPreventionDenyAddon plugin;
     private DenyTrustCommand commandHandler;
+    private DenyTrustStore store;
 
     @BeforeEach
     void setUp() throws Exception
@@ -47,7 +54,7 @@ class GriefPreventionDenyAddonMockBukkitTest
             }
         }
         plugin = MockBukkit.load(GriefPreventionDenyAddon.class);
-        DenyTrustStore store = new DenyTrustStore(
+        store = new DenyTrustStore(
                 temporaryDirectory.resolve("denied-players.yml"),
                 Logger.getLogger("mockbukkit-test"));
         commandHandler = new DenyTrustCommand(plugin, store);
@@ -114,6 +121,61 @@ class GriefPreventionDenyAddonMockBukkitTest
         assertTrue(completions.contains("Steve"));
         assertTrue(completions.contains("Steven"));
         assertFalse(completions.contains("Alex"));
+    }
+
+    @Test
+    void inheritsDenyFromAnyUnrestrictedAncestor() throws Exception
+    {
+        UUID deniedPlayer = UUID.randomUUID();
+        Claim grandparent = testClaim(1L, null, false);
+        Claim parent = testClaim(2L, grandparent, false);
+        Claim subclaim = testClaim(3L, parent, false);
+        store.add(grandparent.getID(), deniedPlayer);
+
+        ClaimPermissionCheckEvent event = permissionCheck(subclaim, deniedPlayer);
+
+        assertNotNull(event.getDenialReason());
+    }
+
+    @Test
+    void restrictSubclaimStopsAncestorDenyButKeepsItsOwnDeny() throws Exception
+    {
+        UUID deniedPlayer = UUID.randomUUID();
+        Claim parent = testClaim(4L, null, false);
+        Claim subclaim = testClaim(5L, parent, true);
+        store.add(parent.getID(), deniedPlayer);
+
+        ClaimPermissionCheckEvent inheritedCheck = permissionCheck(subclaim, deniedPlayer);
+        assertNull(inheritedCheck.getDenialReason());
+
+        store.add(subclaim.getID(), deniedPlayer);
+        ClaimPermissionCheckEvent localCheck = permissionCheck(subclaim, deniedPlayer);
+        assertNotNull(localCheck.getDenialReason());
+    }
+
+    private ClaimPermissionCheckEvent permissionCheck(Claim claim, UUID playerId)
+    {
+        ClaimPermissionCheckEvent event = new ClaimPermissionCheckEvent(
+                playerId, claim, ClaimPermission.Edit, null);
+        new DenyTrustListener(plugin, store, Logger.getLogger("mockbukkit-test"), plugin.messages())
+                .onClaimPermissionCheck(event);
+        return event;
+    }
+
+    private static Claim testClaim(long id, Claim parent, boolean restrictSubclaims) throws Exception
+    {
+        var constructor = Claim.class.getDeclaredConstructor();
+        constructor.setAccessible(true);
+        @SuppressWarnings("null")
+        Claim claim = constructor.newInstance();
+
+        Field idField = Claim.class.getDeclaredField("id");
+        idField.setAccessible(true);
+        idField.set(claim, id);
+
+        claim.parent = parent;
+        claim.setSubclaimRestrictions(restrictSubclaims);
+        return claim;
     }
 
     private static Command testCommand(String name)

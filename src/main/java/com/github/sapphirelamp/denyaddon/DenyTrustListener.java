@@ -147,9 +147,19 @@ final class DenyTrustListener implements Listener
             return;
         }
 
-        if (store.contains(claim.getID(), playerId))
+        for (Claim currentClaim = claim; currentClaim != null; currentClaim = currentClaim.parent)
         {
-            event.setDenialReason(() -> messages.get("denial.reason"));
+            Long claimId = currentClaim.getID();
+            if (claimId != null && store.contains(claimId, playerId))
+            {
+                event.setDenialReason(() -> messages.get("denial.reason"));
+                return;
+            }
+
+            if (currentClaim.getSubclaimRestrictions())
+            {
+                return;
+            }
         }
     }
 
