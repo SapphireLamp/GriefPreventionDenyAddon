@@ -18,23 +18,46 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.logging.Level;
 
+/**
+ * Handles the commands that add players to or remove players from a claim's deny list.
+ */
 final class DenyTrustCommand implements CommandExecutor, TabCompleter
 {
+    /** The plugin instance. */
     private final GriefPreventionDenyAddon plugin;
+    /** The deny-list data store. */
     private final DenyTrustStore store;
+    /** The localized command messages. */
+    private final MessageManager messages;
 
+    /**
+     * Creates a deny-trust command handler.
+     *
+     * @param plugin the plugin instance
+     * @param store the deny-list data store
+     */
     DenyTrustCommand(GriefPreventionDenyAddon plugin, DenyTrustStore store)
     {
         this.plugin = plugin;
         this.store = store;
+        this.messages = plugin.messages();
     }
 
+    /**
+     * Executes a deny-trust command.
+     *
+     * @param sender the source of the command
+     * @param command the command that was executed
+     * @param label the command label
+     * @param args the command arguments
+     * @return {@code true} if the command was handled, or {@code false} if usage should be shown
+     */
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args)
     {
         if (!(sender instanceof Player player))
         {
-            sender.sendMessage("このコマンドはゲーム内から実行してください。");
+            sender.sendMessage(messages.get("command.players-only"));
             return true;
         }
 
@@ -45,27 +68,27 @@ final class DenyTrustCommand implements CommandExecutor, TabCompleter
 
         if (!args[0].matches("[A-Za-z0-9_]{1,16}"))
         {
-            player.sendMessage("プレイヤー名は英数字とアンダースコアの1〜16文字で指定してください。");
+            player.sendMessage(messages.get("command.invalid-player-name"));
             return true;
         }
 
         Claim claim = GriefPrevention.instance.dataStore.getClaimAt(player.getLocation(), false, null);
         if (claim == null)
         {
-            player.sendMessage("claim内で実行してください。");
+            player.sendMessage(messages.get("command.not-in-claim"));
             return true;
         }
 
         Long claimId = claim.getID();
         if (claimId == null)
         {
-            player.sendMessage("claim IDを取得できないため、deny設定を変更できません。");
+            player.sendMessage(messages.get("command.missing-claim-id"));
             return true;
         }
 
         if (claim.checkPermission(player, ClaimPermission.Manage, null) != null)
         {
-            player.sendMessage("このclaimのdeny設定を変更する権限がありません。");
+            player.sendMessage(messages.get("command.no-permission"));
             return true;
         }
 
@@ -90,14 +113,14 @@ final class DenyTrustCommand implements CommandExecutor, TabCompleter
                 if (failure != null)
                 {
                     plugin.getLogger().log(Level.WARNING, "Could not resolve player profile for " + args[0] + ".", failure);
-                    player.sendMessage("対象プレイヤーを検索できませんでした。");
+                    player.sendMessage(messages.get("command.profile-search-failed"));
                     return;
                 }
 
                 UUID targetId = updatedProfile.getUniqueId();
                 if (targetId == null)
                 {
-                    player.sendMessage("対象プレイヤーが見つかりません。");
+                    player.sendMessage(messages.get("command.profile-not-found"));
                     return;
                 }
 
@@ -105,10 +128,19 @@ final class DenyTrustCommand implements CommandExecutor, TabCompleter
                 updateDenyList(player, claimId, targetId, targetName, adding);
             });
         });
-        player.sendMessage("プレイヤーを検索しています...");
+        player.sendMessage(messages.get("command.searching"));
         return true;
     }
 
+    /**
+     * Adds or removes a player from a claim's deny list after validating the claim and permissions.
+     *
+     * @param player the player managing the claim
+     * @param claimId the identifier of the claim
+     * @param targetId the unique identifier of the target player
+     * @param targetName the display name of the target player
+     * @param adding whether to add the player ({@code true}) or remove the player ({@code false})
+     */
     private void updateDenyList(Player player, Long claimId, UUID targetId, String targetName, boolean adding)
     {
         if (!player.isOnline())
@@ -119,19 +151,19 @@ final class DenyTrustCommand implements CommandExecutor, TabCompleter
         Claim claim = GriefPrevention.instance.dataStore.getClaimAt(player.getLocation(), false, null);
         if (claim == null || !claimId.equals(claim.getID()))
         {
-            player.sendMessage("実行中にclaimが変わったため、deny設定を変更しませんでした。");
+            player.sendMessage(messages.get("command.claim-changed"));
             return;
         }
 
         if (adding && Objects.equals(claim.getOwnerID(), targetId))
         {
-            player.sendMessage("claim ownerはdenyリストに追加できません。");
+            player.sendMessage(messages.get("command.cannot-deny-owner"));
             return;
         }
 
         if (claim.checkPermission(player, ClaimPermission.Manage, null) != null)
         {
-            player.sendMessage("このclaimのdeny設定を変更する権限がありません。");
+            player.sendMessage(messages.get("command.no-permission"));
             return;
         }
 
@@ -142,22 +174,31 @@ final class DenyTrustCommand implements CommandExecutor, TabCompleter
                     : store.remove(claimId, targetId);
             if (!changed)
             {
-                player.sendMessage(adding ? "そのプレイヤーは既にdenyされています。" : "そのプレイヤーはdenyされていません。");
+                player.sendMessage(messages.get(adding ? "command.already-denied" : "command.not-denied"));
                 return;
             }
         }
         catch (IOException exception)
         {
             plugin.getLogger().log(Level.SEVERE, "Could not save the claim deny list.", exception);
-            player.sendMessage("deny設定を保存できませんでした。サーバーログを確認してください。");
+            player.sendMessage(messages.get("command.save-failed"));
             return;
         }
 
-        player.sendMessage(adding
-                ? targetName + " をこのclaimのdenyリストに追加しました。"
-                : targetName + " をこのclaimのdenyリストから削除しました。");
+        player.sendMessage(messages.get(
+                adding ? "command.added" : "command.removed",
+                targetName));
     }
 
+    /**
+     * Provides tab completion for online player names.
+     *
+     * @param sender the source of the tab completion
+     * @param command the command being completed
+     * @param alias the command alias used
+     * @param args the current command arguments
+     * @return matching online player names
+     */
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args)
     {
@@ -168,7 +209,7 @@ final class DenyTrustCommand implements CommandExecutor, TabCompleter
 
         String prefix = args[0].toLowerCase(Locale.ROOT);
         return Bukkit.getOnlinePlayers().stream()
-                .map(Player::getName)
+                .map(player -> Objects.requireNonNull(player).getName())
                 .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(prefix))
                 .sorted(String.CASE_INSENSITIVE_ORDER)
                 .toList();
