@@ -102,6 +102,11 @@ final class DenyTrustListener implements Listener
             UUID playerId,
             ClaimPermission permission)
     {
+        if (playerId == null)
+        {
+            return false;
+        }
+
         if (playerId.equals(claim.getOwnerID()))
         {
             return true;
