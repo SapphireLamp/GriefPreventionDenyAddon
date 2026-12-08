@@ -15,6 +15,7 @@ command:
   added: "{player} was added to this claim's deny list."
   removed: "{player} was removed from this claim's deny list."
 deny-list:
-  players: "Denied players: {players}"
+  players: ">{players}"
+  label: "Deny"
 denial:
   reason: "Access is denied in this claim."

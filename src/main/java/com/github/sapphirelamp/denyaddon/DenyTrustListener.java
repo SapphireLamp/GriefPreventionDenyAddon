@@ -6,6 +6,7 @@ import me.ryanhamshire.GriefPrevention.GriefPrevention;
 import me.ryanhamshire.GriefPrevention.events.ClaimDeletedEvent;
 import me.ryanhamshire.GriefPrevention.events.ClaimPermissionCheckEvent;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -121,7 +122,8 @@ final class DenyTrustListener implements Listener
                 })
                 .sorted(String.CASE_INSENSITIVE_ORDER)
                 .collect(Collectors.joining(" "));
-        player.sendMessage(messages.get("deny-list.players", playerNames));
+        player.sendMessage(ChatColor.RED + messages.get("deny-list.players", playerNames));
+        player.sendMessage(ChatColor.RED + messages.get("deny-list.label"));
     }
 
     /**

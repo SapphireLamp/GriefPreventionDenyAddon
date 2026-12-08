@@ -15,6 +15,7 @@ command:
   added: "{player} をこのclaimのdenyリストに追加しました。"
   removed: "{player} をこのclaimのdenyリストから削除しました。"
 deny-list:
-  players: "denyされているプレイヤー: {players}"
+  players: ">{players}"
+  label: "拒否"
 denial:
   reason: "このclaimではアクセスが拒否されています。"
