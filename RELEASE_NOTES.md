@@ -3,7 +3,8 @@ https://github.com/SapphireLamp/GriefPreventionDenyAddon
 
 ### v1.0.0
 - Promoted the addon to its first stable release.
-- Improved player name validation for `/denytrust` and `/undenytrust`.
+- Improved player name validation for `/denytrust` and `/undenytrust` to allow Geyser/Bedrock-style names containing symbols.
+- Increased the supported player-name length from 16 to 32 characters.
 - Updated English and Japanese command messages for clearer validation feedback.
 
 ### v0.0.1

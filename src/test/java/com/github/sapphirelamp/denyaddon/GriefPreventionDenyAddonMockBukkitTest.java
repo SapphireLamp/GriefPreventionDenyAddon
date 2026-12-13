@@ -110,8 +110,9 @@ class GriefPreventionDenyAddonMockBukkitTest
     {
         assertTrue(DenyTrustCommand.isValidPlayerName(".Bedrock.Player"));
         assertTrue(DenyTrustCommand.isValidPlayerName("Bedrock-Player"));
+        assertTrue(DenyTrustCommand.isValidPlayerName("0123456789abcdefghijklmnopqrstuv"));
         assertFalse(DenyTrustCommand.isValidPlayerName("invalid name"));
-        assertFalse(DenyTrustCommand.isValidPlayerName("0123456789abcdefg"));
+        assertFalse(DenyTrustCommand.isValidPlayerName("0123456789abcdefghijklmnopqrstuvw"));
     }
 
     @Test
