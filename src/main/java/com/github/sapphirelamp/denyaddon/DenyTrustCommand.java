@@ -66,7 +66,7 @@ final class DenyTrustCommand implements CommandExecutor, TabCompleter
             return false;
         }
 
-        if (!args[0].matches("[A-Za-z0-9_]{1,16}"))
+        if (!isValidPlayerName(args[0]))
         {
             player.sendMessage(messages.get("command.invalid-player-name"));
             return true;
@@ -130,6 +130,17 @@ final class DenyTrustCommand implements CommandExecutor, TabCompleter
         });
         player.sendMessage(messages.get("command.searching"));
         return true;
+    }
+
+    /**
+     * Checks whether a player name is 1-16 characters and contains no whitespace or control characters.
+     *
+     * @param name the player name to validate
+     * @return {@code true} if the name is valid
+     */
+    static boolean isValidPlayerName(String name)
+    {
+        return name.matches("[^\\s\\p{Cntrl}]{1,16}");
     }
 
     /**

@@ -1,6 +1,6 @@
 command:
   players-only: "This command must be run in-game."
-  invalid-player-name: "Player names must be 1-16 letters, digits, or underscores."
+  invalid-player-name: "Player names must be 1-16 characters without spaces or control characters."
   not-in-claim: "Run this command inside a claim."
   missing-claim-id: "Could not identify the claim ID, so the deny list was not changed."
   no-permission: "You do not have permission to change the deny list for this claim."

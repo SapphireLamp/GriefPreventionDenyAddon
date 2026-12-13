@@ -102,7 +102,16 @@ class GriefPreventionDenyAddonMockBukkitTest
                 player,
                 testCommand("denytrust"),
                 "denytrust",
-                new String[]{"invalid-name"}));
+                new String[]{"invalid name"}));
+    }
+
+    @Test
+    void acceptsGeyserPlayerNamesWithSymbols()
+    {
+        assertTrue(DenyTrustCommand.isValidPlayerName(".Bedrock.Player"));
+        assertTrue(DenyTrustCommand.isValidPlayerName("Bedrock-Player"));
+        assertFalse(DenyTrustCommand.isValidPlayerName("invalid name"));
+        assertFalse(DenyTrustCommand.isValidPlayerName("0123456789abcdefg"));
     }
 
     @Test
