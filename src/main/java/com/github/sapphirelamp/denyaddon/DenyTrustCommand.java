@@ -133,14 +133,14 @@ final class DenyTrustCommand implements CommandExecutor, TabCompleter
     }
 
     /**
-     * Checks whether a player name is 1-16 characters and contains no whitespace or control characters.
+     * Checks whether a player name is 1-32 characters and contains no whitespace or control characters.
      *
      * @param name the player name to validate
      * @return {@code true} if the name is valid
      */
     static boolean isValidPlayerName(String name)
     {
-        return name.matches("[^\\s\\p{Cntrl}]{1,16}");
+        return name.matches("[^\\s\\p{Cntrl}]{1,32}");
     }
 
     /**
